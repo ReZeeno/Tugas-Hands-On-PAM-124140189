@@ -1,8 +1,10 @@
 package com.itera.pam.p3.latihan
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -17,30 +19,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 // Hands-on 1: ProfileCard
-// Card berisi avatar, nama, dan bio.
 
 @Composable
 fun ProfileCard(name: String, bio: String) {
     Card(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Box menjadi avatar placeholder berbentuk lingkaran.
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .background(Color(0xFFE0E0E0), CircleShape),
+                    .background(Color.Gray, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = name.trim().firstOrNull()?.uppercase() ?: "?",
-                    fontWeight = FontWeight.Bold,
-                    color = Color.DarkGray
-                )
+                Text("👤")
             }
 
             Column(modifier = Modifier.padding(start = 12.dp)) {
@@ -59,5 +57,8 @@ fun ProfileCard(name: String, bio: String) {
 
 @Composable
 fun Handson1Screen() {
-    ProfileCard(name = "John Doe", bio = "Mobile Developer")
+    ProfileCard(
+        name = "John Doe",
+        bio = "Mobile Developer"
+    )
 }
