@@ -32,6 +32,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.itera.pam.p5.data.LaporanApi
+import com.itera.pam.p5.data.SumberLaporan
+import com.itera.pam.p5.data.SumberLaporanJaringan
+import com.itera.pam.p5.data.buatClient
 import com.itera.pam.p5.latihan.Handson1Screen
 import com.itera.pam.p5.latihan.Handson2Screen
 import com.itera.pam.p5.latihan.Handson2ScreenBertipe
@@ -61,6 +65,11 @@ private enum class Screen(val label: String) {
 
 @Composable
 fun App() {
+    // Satu sumber dan satu HttpClient untuk seluruh aplikasi.
+    val sumber: SumberLaporan = remember {
+        SumberLaporanJaringan(LaporanApi(buatClient()))
+    }
+
     MaterialTheme {
         var screen by remember { mutableStateOf(Screen.Menu) }
 
@@ -77,7 +86,7 @@ fun App() {
                     }
                     Box(modifier = Modifier.weight(1f)) {
                         when (screen) {
-                            Screen.Aplikasi -> LaporKampusApp()
+                            Screen.Aplikasi -> LaporKampusApp(sumber)
                             Screen.Latihan1 -> Handson1Screen()
                             Screen.Latihan2 -> Handson2Screen()
                             Screen.Latihan2Tipe -> Handson2ScreenBertipe()
@@ -127,7 +136,7 @@ private val TAB = listOf(
  * RuteBeranda, RuteAsisten, dan RuteProfil menjadi tiga tab menu bawah.
  */
 @Composable
-fun LaporKampusApp() {
+fun LaporKampusApp(sumber: SumberLaporan) {
     val nav = rememberNavController()
 
     Scaffold(
@@ -153,6 +162,7 @@ fun LaporKampusApp() {
         ) {
             composable<RuteBeranda> {
                 LayarDaftar(
+                    sumber = sumber,
                     onBukaDetail = { id -> nav.navigate(RuteDetail(id)) },
                     onBukaForm = { nav.navigate(RuteForm) }
                 )
@@ -162,7 +172,8 @@ fun LaporKampusApp() {
                 val rute: RuteDetail = entry.toRoute()
                 LayarDetail(
                     id = rute.id,
-                    kembali = { nav.popBackStack() }
+                    kembali = { nav.popBackStack() },
+                    sumber = sumber
                 )
             }
 
@@ -175,7 +186,8 @@ fun LaporKampusApp() {
                             launchSingleTop = true
                         }
                     },
-                    batal = { nav.popBackStack() }
+                    batal = { nav.popBackStack() },
+                    sumber = sumber
                 )
             }
 

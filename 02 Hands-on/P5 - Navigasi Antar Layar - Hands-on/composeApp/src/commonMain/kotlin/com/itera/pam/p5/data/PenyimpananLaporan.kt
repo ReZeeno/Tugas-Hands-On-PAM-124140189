@@ -27,18 +27,22 @@ object PenyimpananLaporan : SumberLaporan {
     override fun pantau(id: Int): Flow<Laporan?> =
         daftar.map { semua -> semua.find { it.id == id } }
 
-    override fun tambah(judul: String, lokasi: String, deskripsi: String): Int {
-        val idBaru = (_daftar.value.maxOfOrNull { it.id } ?: 0) + 1
-        _daftar.update { lama ->
-            lama + Laporan(
-                id = idBaru,
-                judul = judul,
-                lokasi = lokasi,
-                fotoUrl = null,
-                deskripsi = deskripsi
-            )
-        }
-        return idBaru
+    override suspend fun muat(): List<Laporan> = daftar.value
+
+    override suspend fun ambil(id: Int): Laporan =
+        daftar.value.firstOrNull { it.id == id }
+            ?: throw NoSuchElementException("Laporan tidak ditemukan")
+
+    override suspend fun kirim(judul: String, lokasi: String, deskripsi: String): Laporan {
+        val laporan = Laporan(
+            id = (_daftar.value.maxOfOrNull { it.id } ?: 0) + 1,
+            judul = judul,
+            lokasi = lokasi,
+            fotoUrl = null,
+            deskripsi = deskripsi
+        )
+        _daftar.update { lama -> lama + laporan }
+        return laporan
     }
 
     override fun ubahStatus(id: Int, status: StatusLaporan) =

@@ -20,19 +20,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.itera.pam.p5.data.PenyimpananLaporan
+import com.itera.pam.p5.data.SumberLaporan
 
 @Composable
 fun FormLaporanScreen(
     selesai: (Int) -> Unit = {},
     batal: () -> Unit = {},
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
+    sumber: SumberLaporan = PenyimpananLaporan,
+    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(sumber) }
 ) {
     val state by vm.uiState.collectAsState()
 
-    // Navigasi hanya terjadi sekali, setelah ViewModel menyatakan data tersimpan.
-    LaunchedEffect(state.idTersimpan) {
+    // Kembali hanya kalau server benar-benar menerima laporan. Pesan error
+    // tidak boleh memicu navigasi.
+    LaunchedEffect(state.pesan, state.idTersimpan) {
         val idBaru = state.idTersimpan
-        if (idBaru != null) {
+        if (state.pesan == "Laporan terkirim" && idBaru != null) {
             vm.selesaiDitangani()
             selesai(idBaru)
         }

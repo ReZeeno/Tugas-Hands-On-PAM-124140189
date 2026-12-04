@@ -20,13 +20,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.itera.pam.p5.data.SumberLaporan
 import com.itera.pam.p5.model.label
 
 @Composable
 fun LayarDetail(
     id: Int,
     kembali: () -> Unit,
-    vm: DetailViewModel = viewModel(key = "detail-$id") { DetailViewModel(id) }
+    sumber: SumberLaporan,
+    vm: DetailViewModel = viewModel(key = "detail-$id") { DetailViewModel(id, sumber) }
 ) {
     val state by vm.uiState.collectAsState()
     val laporan = state.laporan

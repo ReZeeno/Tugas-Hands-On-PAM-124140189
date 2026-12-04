@@ -6,15 +6,21 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Sumber data sederhana dari Modul 2. Detail cukup menerima id, lalu
- * memantau perubahan data lewat [pantau].
+ * Sumber data yang dipakai layar. Layar hanya kenal interface ini, sehingga
+ * sumber lokal dan sumber jaringan bisa ditukar tanpa mengubah layar.
  */
 interface SumberLaporan {
     val daftar: StateFlow<List<Laporan>>
     fun pantau(id: Int): Flow<Laporan?>
 
-    /** Mengembalikan id laporan baru supaya layar bisa langsung membuka detailnya. */
-    fun tambah(judul: String, lokasi: String, deskripsi: String = ""): Int
+    /** Mengambil seluruh laporan dari sumber dan memperbarui cache. */
+    suspend fun muat(): List<Laporan>
+
+    /** Mengambil satu laporan berdasarkan id. */
+    suspend fun ambil(id: Int): Laporan
+
+    /** Mengirim laporan baru dan mengembalikan laporan yang disimpan server. */
+    suspend fun kirim(judul: String, lokasi: String, deskripsi: String = ""): Laporan
 
     fun ubahStatus(id: Int, status: StatusLaporan)
 }
