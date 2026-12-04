@@ -3,8 +3,8 @@ package com.itera.pam.p10
 import kotlinx.coroutines.delay
 
 // Dipakai sebagai default di semua latihan supaya bisa dicoba di kelas
-// TANPA perlu API key Gemini asli dulu. Setelah ApiConfig.GEMINI_API_KEY
-// diisi dengan key sungguhan, ganti MockAiRepository() dengan
+// TANPA perlu API key Gemini asli dulu. Setelah kunci diisi di
+// local.properties/environment, ganti MockAiRepository() dengan
 // RealAiRepository() (lihat handson1) di layar mana pun yang ingin diuji
 // dengan jawaban AI sungguhan.
 class MockAiRepository : AiRepository {
@@ -13,7 +13,7 @@ class MockAiRepository : AiRepository {
         return Result.success(
             "Ini jawaban simulasi (mock) untuk prompt:\n\"$prompt\"\n\n" +
                 "Ganti MockAiRepository() dengan RealAiRepository() setelah " +
-                "GEMINI_API_KEY di ApiConfig.kt diisi dengan key asli."
+                "kunci Gemini diisi di local.properties/environment."
         )
     }
 }

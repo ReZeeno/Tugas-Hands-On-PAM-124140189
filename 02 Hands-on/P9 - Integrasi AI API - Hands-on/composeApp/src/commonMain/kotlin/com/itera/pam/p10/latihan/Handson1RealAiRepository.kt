@@ -14,9 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.itera.pam.p10.AiRepository
-import com.itera.pam.p10.GEMINI_API_KEY
 import com.itera.pam.p10.GEMINI_BASE_URL
 import com.itera.pam.p10.GEMINI_MODEL
+import com.itera.pam.p10.geminiApiKey
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -59,7 +59,8 @@ class RealAiRepository(
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
-    }
+    },
+    private val kunci: String = geminiApiKey()
 ) : AiRepository {
 
     override suspend fun ask(prompt: String): Result<String> {
@@ -69,7 +70,7 @@ class RealAiRepository(
 
         return try {
             val response = client.post(
-                "$GEMINI_BASE_URL/$GEMINI_MODEL:generateContent?key=$GEMINI_API_KEY"
+                "$GEMINI_BASE_URL/$GEMINI_MODEL:generateContent?key=$kunci"
             ) {
                 contentType(ContentType.Application.Json)
                 setBody(requestBody)
@@ -101,7 +102,7 @@ fun Handson1Screen() {
 
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Hands-on 1: Panggil Gemini API")
-        Text("Butuh GEMINI_API_KEY asli di ApiConfig.kt — sebelum itu diisi, tombol ini akan gagal (itu wajar, lihat README bagian Troubleshooting).")
+        Text("Butuh kunci Gemini di local.properties (Android) atau environment GEMINI_API_KEY (desktop). Tanpa itu, tombol ini akan gagal (itu wajar).")
         OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text("Pertanyaan") })
         Button(onClick = {
             scope.launch {

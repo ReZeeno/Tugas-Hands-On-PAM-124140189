@@ -15,7 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 
 const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
-const val GEMINI_MODEL = "gemini-1.5-flash"
+const val GEMINI_MODEL = "gemini-3.5-flash"
 const val URL_GEMINI = "$GEMINI_BASE_URL/$GEMINI_MODEL:generateContent"
 
 /** Satu HttpClient untuk Gemini, dengan timeout lebih longgar dari API biasa. */
