@@ -1,5 +1,6 @@
 package com.itera.pam.p4
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,17 +20,15 @@ import androidx.compose.ui.unit.dp
 import com.itera.pam.p4.latihan.Handson1Screen
 import com.itera.pam.p4.latihan.Handson2Screen
 import com.itera.pam.p4.latihan.Handson3Screen
-import com.itera.pam.p4.solusi.Handson1ScreenSolusi
-import com.itera.pam.p4.solusi.Handson2ScreenSolusi
-import com.itera.pam.p4.solusi.Handson3ScreenSolusi
+import com.itera.pam.p4.tugas.ProfileApp
 
-// Menu sederhana berbasis state (BUKAN Navigation Component — itu materi
-// Pertemuan 5) untuk berpindah antar layar latihan/solusi di hands-on ini.
 private enum class Screen(val label: String) {
     Menu("Menu"),
-    Latihan1("Latihan 1 - Counter dengan State"), Solusi1("Solusi 1"),
-    Latihan2("Latihan 2 - Form + State Hoisting"), Solusi2("Solusi 2"),
-    Latihan3("Latihan 3 - Todo App + ViewModel"), Solusi3("Solusi 3"),
+    Latihan1("Latihan 1 - Counter dengan State"),
+    Latihan2("Latihan 2 - Form + State Hoisting"),
+    Latihan3("Latihan 3 - Todo App + ViewModel"),
+    Tugas4("Tugas 4 - Form Laporan MVVM"),
+    Profil("Tugas 4 - Profile App MVVM")
 }
 
 @Composable
@@ -38,31 +37,44 @@ fun App() {
         var screen by remember { mutableStateOf(Screen.Menu) }
 
         Surface(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                if (screen != Screen.Menu) {
-                    Button(onClick = { screen = Screen.Menu }) { Text("< Kembali ke Menu") }
-                }
-                when (screen) {
-                    Screen.Menu -> {
-                        Text("Hands-on Pertemuan 4")
-                        Text("State Management (MVVM)")
-                        Screen.entries.filter { it != Screen.Menu }.forEach { s ->
-                            Button(onClick = { screen = s }) { Text(s.label) }
+            if (screen == Screen.Menu) {
+                MenuScreen(onPilih = { screen = it })
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(16.dp)
+                ) {
+                    Button(onClick = { screen = Screen.Menu }) {
+                        Text("< Kembali ke Menu")
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        when (screen) {
+                            Screen.Latihan1 -> Handson1Screen()
+                            Screen.Latihan2 -> Handson2Screen()
+                            Screen.Latihan3 -> Handson3Screen()
+                            Screen.Tugas4 -> Tugas4App()
+                            Screen.Profil -> ProfileApp()
+                            Screen.Menu -> Unit
                         }
                     }
-
-                    Screen.Latihan1 -> Handson1Screen()
-                    Screen.Solusi1 -> Handson1ScreenSolusi()
-                    Screen.Latihan2 -> Handson2Screen()
-                    Screen.Solusi2 -> Handson2ScreenSolusi()
-                    Screen.Latihan3 -> Handson3Screen()
-                    Screen.Solusi3 -> Handson3ScreenSolusi()
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuScreen(onPilih: (Screen) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
+        Text("Hands-on Pertemuan 4")
+        Text("State Management (MVVM)")
+        Screen.entries.filter { it != Screen.Menu }.forEach { s ->
+            Button(onClick = { onPilih(s) }) {
+                Text(s.label)
             }
         }
     }

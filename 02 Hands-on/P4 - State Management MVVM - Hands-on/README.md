@@ -21,8 +21,8 @@ Sesuai CPMK0501 (indikator: *mampu mengelola state dan menerapkan MVVM pattern*)
    - **Android** — pilih configuration `composeApp`, pilih emulator/device, klik ▶️ (atau `./gradlew :composeApp:installDebug`).
    - **Desktop** — jalankan `./gradlew :composeApp:run` dari terminal.
    - **iOS** *(khusus Mac + Xcode)* — proyek ini **tidak menyertakan** folder `iosApp/`. Buat proyek baru lewat [kmp.jetbrains.com](https://kmp.jetbrains.com), lalu salin isi `composeApp/src/` dari folder ini.
-3. Di `App.kt` ada menu untuk berpindah antara Latihan 1-3 dan Solusi 1-3 (state sederhana, bukan Navigation Component — itu materi Pertemuan 5).
-4. Buka file di `composeApp/src/commonMain/kotlin/.../latihan/`, lengkapi bagian `TODO`, jalankan ulang untuk melihat hasilnya. Bandingkan dengan `solusi/` yang berpasangan jika stuck.
+3. Di `App.kt` ada menu untuk berpindah antara Latihan 1-3, Tugas 4 Form Laporan MVVM, dan Profile App MVVM (state sederhana, bukan Navigation Component — itu materi Pertemuan 5).
+4. Buka file di `composeApp/src/commonMain/kotlin/.../latihan/` atau `.../ui/` untuk melihat implementasinya. Folder `solusi/` tidak disertakan di proyek ini.
 
 ## Daftar Latihan
 
@@ -54,9 +54,15 @@ Diambil langsung dari slide P4 hal. 32:
 | `collectAsState()` not found | Import `androidx.compose.runtime.collectAsState` |
 | `ViewModel` not found | Tambahkan dependency `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` (sudah ada di `composeApp/build.gradle.kts` proyek ini) |
 
-## Catatan: Tugas Praktikum Minggu 4 (terpisah dari hands-on ini)
+## Tugas Praktikum Minggu 4
 
-Ada **Tugas Praktikum Minggu 4** (bobot 4%, deadline sebelum Pertemuan 5): kembangkan "Profile App" dari tugas minggu lalu dengan (1) `ProfileViewModel` + `ProfileUiState` (MVVM), (2) fitur edit profile (form dengan state hoisting, save button), (3) dark mode toggle (state disimpan di ViewModel). Bonus +10% untuk dark mode theme yang smooth. Lihat slide `P4 - State Management MVVM.pdf` halaman 35-36 untuk rubrik penilaian lengkap.
+Tugas praktikum sudah diimplementasikan di proyek ini:
+
+- **Bagian 1-2:** contoh state variabel biasa, `remember`, `rememberSaveable`, tiga gaya penulisan state, `KolomTeks` stateless, dan form dengan tombol Kosongkan di `ui/FormLaporanContoh.kt`.
+- **Bagian 3:** `FormLaporanUiState`, `FormLaporanViewModel` dengan `StateFlow`, `FormLaporanScreen`, `DaftarLaporan`, dan `PenyimpananLaporan` di `ui/` dan `data/`.
+- **Bagian 4:** hands-on 1-3 di `latihan/`, Profile App MVVM di `tugas/`, dan integrasi menu di `App.kt`.
+
+Profile App memakai `ProfileViewModel` + `ProfileUiState`, form edit profil dengan state hoisting, dan toggle dark mode yang disimpan di ViewModel. Rubrik lengkap ada di slide `P4 - State Management MVVM.pdf` halaman 35-36.
 
 ## Sumber Pustaka
 
