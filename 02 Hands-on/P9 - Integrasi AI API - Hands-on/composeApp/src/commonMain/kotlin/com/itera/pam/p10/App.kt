@@ -16,12 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.itera.pam.p10.ai.AsistenLaporan
-import com.itera.pam.p10.ai.AsistenPalsu
+import com.itera.pam.p10.di.dataModule
+import com.itera.pam.p10.di.uiModule
 import com.itera.pam.p10.latihan.Handson1Screen
 import com.itera.pam.p10.latihan.Handson2Screen
 import com.itera.pam.p10.latihan.Handson3Screen
 import com.itera.pam.p10.ui.LayarAsisten
+import org.koin.compose.KoinApplication
 
 private enum class Screen(val label: String) {
     Menu("Menu"),
@@ -33,11 +34,10 @@ private enum class Screen(val label: String) {
 
 @Composable
 fun App() {
-    // Ganti satu baris ini untuk memakai Gemini asli:
-    // val asisten: AsistenLaporan = remember { AsistenGemini(buatClientGemini(), GEMINI_API_KEY) }
-    val asisten: AsistenLaporan = remember { AsistenPalsu() }
-
-    MaterialTheme {
+    KoinApplication(application = {
+        modules(dataModule, uiModule)
+    }) {
+        MaterialTheme {
         var screen by remember { mutableStateOf(Screen.Menu) }
 
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -62,9 +62,10 @@ fun App() {
                     Screen.Latihan1 -> Handson1Screen()
                     Screen.Latihan2 -> Handson2Screen()
                     Screen.Latihan3 -> Handson3Screen()
-                    Screen.Asisten -> LayarAsisten(asisten)
+                    Screen.Asisten -> LayarAsisten()
                 }
             }
         }
+    }
     }
 }

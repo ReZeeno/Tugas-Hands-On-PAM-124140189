@@ -2,9 +2,9 @@ package com.itera.pam.p5.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.itera.pam.p5.data.PenyimpanDraf
 import com.itera.pam.p5.data.SumberLaporan
 import com.itera.pam.p5.data.pesanUntuk
-import com.itera.pam.p5.db.DrafQueries
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,20 +17,20 @@ import kotlinx.coroutines.launch
 @OptIn(FlowPreview::class)
 class FormLaporanViewModel(
     private val sumber: SumberLaporan,
-    private val drafQueries: DrafQueries
+    private val draf: PenyimpanDraf
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FormLaporanUiState())
     val uiState: StateFlow<FormLaporanUiState> = _uiState.asStateFlow()
 
     init {
         // Draf lama dimasukkan kembali ke form saat ViewModel dibuat.
-        drafQueries.ambilDraf().executeAsOneOrNull()?.let { draf ->
-            _uiState.update { it.copy(judul = draf.judul, lokasi = draf.lokasi) }
+        draf.ambil()?.let { (judul, lokasi) ->
+            _uiState.update { it.copy(judul = judul, lokasi = lokasi) }
         }
         // Setiap perubahan disimpan otomatis, menunggu berhenti mengetik 500 ms.
         viewModelScope.launch {
             _uiState.debounce(500).collect {
-                drafQueries.simpanDraf(it.judul, it.lokasi)
+                draf.simpan(it.judul, it.lokasi)
             }
         }
     }
@@ -59,7 +59,7 @@ class FormLaporanViewModel(
                     lokasi = state.lokasi.trim(),
                     deskripsi = state.deskripsi.trim()
                 )
-                drafQueries.hapusDraf()
+                draf.hapus()
                 _uiState.value = FormLaporanUiState(
                     pesan = "Laporan terkirim",
                     idTersimpan = laporan.id
