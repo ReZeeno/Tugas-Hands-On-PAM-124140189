@@ -1,6 +1,8 @@
 package com.itera.pam.p4.latihan
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -13,35 +15,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 // Latihan 2: Form dengan State Hoisting (slide P4 hal. 30)
-// Tugas: Buat reusable TextField component dengan state hoisting —
-// komponennya sendiri STATELESS (tidak punya state internal), state-nya
-// dipegang oleh parent (RegistrationForm) dan dikirim turun lewat parameter.
-//
-// Checklist:
-// [ ] Stateless LabeledTextField
-// [ ] Parameter: value, onValueChange
-// [ ] State hoisted ke parent
-// [ ] Name dan Email field
-// [ ] Preview yang menampilkan "Hello, [name]!"
-// [ ] Gunakan 1 komponen untuk kedua field
+// Tugas: Buat reusable TextField component dengan state hoisting.
 
-// Stateless TextField component
+// Stateless TextField component: tidak menyimpan state sendiri.
 @Composable
 fun LabeledTextField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit
 ) {
-    // TODO: Implement dengan OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) })
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
-// Parent yang menyimpan state
+// Parent yang menyimpan state.
 @Composable
 fun Handson2Screen() {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Text("Latihan 2: Form dengan State Hoisting")
 
         LabeledTextField(
@@ -49,7 +49,12 @@ fun Handson2Screen() {
             value = name,
             onValueChange = { name = it }
         )
-        // TODO: Tambahkan email field pakai LabeledTextField yang sama, hoisted ke `email`
-        // TODO: Tampilkan preview data, misal: Text("Hello, $name! Email: $email")
+        LabeledTextField(
+            label = "Email",
+            value = email,
+            onValueChange = { email = it }
+        )
+
+        Text("Hello, $name! Email: $email")
     }
 }
