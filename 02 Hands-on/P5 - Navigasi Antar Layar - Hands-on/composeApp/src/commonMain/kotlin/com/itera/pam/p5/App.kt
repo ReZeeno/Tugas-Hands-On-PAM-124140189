@@ -35,7 +35,10 @@ import androidx.navigation.toRoute
 import com.itera.pam.p5.data.LaporanApi
 import com.itera.pam.p5.data.SumberLaporan
 import com.itera.pam.p5.data.SumberLaporanJaringan
+import com.itera.pam.p5.data.SumberLaporanOffline
 import com.itera.pam.p5.data.buatClient
+import com.itera.pam.p5.db.DrafQueries
+import com.itera.pam.p5.db.LaporKampusDb
 import com.itera.pam.p5.latihan.Handson1Screen
 import com.itera.pam.p5.latihan.Handson2Screen
 import com.itera.pam.p5.latihan.Handson2ScreenBertipe
@@ -56,7 +59,7 @@ import com.itera.pam.p5.ui.FormLaporanScreen
 // Navigasi di dalam aplikasi LaporKampus memakai NavHost sungguhan.
 private enum class Screen(val label: String) {
     Menu("Menu"),
-    Aplikasi("Tugas 5 - LaporKampus (NavHost)"),
+    Aplikasi("Tugas 7 - LaporKampus (Offline-first)"),
     Latihan1("Latihan 1 - NavHost Dasar"),
     Latihan2("Latihan 2 - Passing Data (rute string)"),
     Latihan2Tipe("Tantangan - Passing Data (rute bertipe)"),
@@ -64,11 +67,12 @@ private enum class Screen(val label: String) {
 }
 
 @Composable
-fun App() {
-    // Satu sumber dan satu HttpClient untuk seluruh aplikasi.
-    val sumber: SumberLaporan = remember {
-        SumberLaporanJaringan(LaporanApi(buatClient()))
-    }
+fun App(database: LaporKampusDb) {
+    // Satu HttpClient dan satu sumber jaringan untuk seluruh aplikasi.
+    val api = remember { LaporanApi(buatClient()) }
+    val sumber: SumberLaporan = remember { SumberLaporanJaringan(api) }
+    // Sumber offline membaca database, jaringan hanya menyegarkannya.
+    val offline = remember { SumberLaporanOffline(database, api) }
 
     MaterialTheme {
         var screen by remember { mutableStateOf(Screen.Menu) }
@@ -86,7 +90,7 @@ fun App() {
                     }
                     Box(modifier = Modifier.weight(1f)) {
                         when (screen) {
-                            Screen.Aplikasi -> LaporKampusApp(sumber)
+                            Screen.Aplikasi -> LaporKampusApp(sumber, offline, database.drafQueries)
                             Screen.Latihan1 -> Handson1Screen()
                             Screen.Latihan2 -> Handson2Screen()
                             Screen.Latihan2Tipe -> Handson2ScreenBertipe()
@@ -136,7 +140,11 @@ private val TAB = listOf(
  * RuteBeranda, RuteAsisten, dan RuteProfil menjadi tiga tab menu bawah.
  */
 @Composable
-fun LaporKampusApp(sumber: SumberLaporan) {
+fun LaporKampusApp(
+    sumber: SumberLaporan,
+    offline: SumberLaporanOffline,
+    drafQueries: DrafQueries
+) {
     val nav = rememberNavController()
 
     Scaffold(
@@ -162,7 +170,7 @@ fun LaporKampusApp(sumber: SumberLaporan) {
         ) {
             composable<RuteBeranda> {
                 LayarDaftar(
-                    sumber = sumber,
+                    sumber = offline,
                     onBukaDetail = { id -> nav.navigate(RuteDetail(id)) },
                     onBukaForm = { nav.navigate(RuteForm) }
                 )
@@ -187,7 +195,8 @@ fun LaporKampusApp(sumber: SumberLaporan) {
                         }
                     },
                     batal = { nav.popBackStack() },
-                    sumber = sumber
+                    sumber = sumber,
+                    drafQueries = drafQueries
                 )
             }
 

@@ -20,15 +20,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.itera.pam.p5.data.PenyimpananLaporan
 import com.itera.pam.p5.data.SumberLaporan
+import com.itera.pam.p5.db.DrafQueries
 
 @Composable
 fun FormLaporanScreen(
+    sumber: SumberLaporan,
+    drafQueries: DrafQueries,
     selesai: (Int) -> Unit = {},
     batal: () -> Unit = {},
-    sumber: SumberLaporan = PenyimpananLaporan,
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(sumber) }
+    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(sumber, drafQueries) }
 ) {
     val state by vm.uiState.collectAsState()
 
