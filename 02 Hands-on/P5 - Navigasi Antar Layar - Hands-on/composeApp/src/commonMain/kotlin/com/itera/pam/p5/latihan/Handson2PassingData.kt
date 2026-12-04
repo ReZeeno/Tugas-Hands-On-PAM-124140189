@@ -13,10 +13,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
 
 // Hands-on 2: Passing Data via Arguments
-// Tugas: dari daftar item di Home, kirim `itemId` sebagai argumen route ke
-// Detail, lalu tampilkan item yang sesuai.
+// Versi dasar memakai rute string. Tantangan memakai rute bertipe + toRoute.
 
 private data class Item(val id: Int, val nama: String)
 
@@ -30,20 +31,19 @@ private val daftarItem = listOf(
 fun Handson2Screen() {
     val navController = rememberNavController()
 
-    // TODO 1: NavHost(navController, startDestination = "home") { ... }
-    // TODO 2: composable("home") { HomeListScreen(navController) }
-    // TODO 3: composable(
-    //             route = "detail/{itemId}",
-    //             arguments = listOf(navArgument("itemId") { type = NavType.IntType })
-    //         ) { backStackEntry ->
-    //             val itemId = backStackEntry.arguments?.getInt("itemId") ?: -1
-    //             DetailItemScreen(navController, itemId)
-    //         }
-
-    Text(
-        "Belum diimplementasikan — lengkapi TODO 1-3 di atas",
-        modifier = Modifier.padding(16.dp)
-    )
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ) {
+        composable("home") { HomeListScreen(navController) }
+        composable(
+            route = "detail/{itemId}",
+            arguments = listOf(navArgument("itemId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val itemId = backStackEntry.arguments?.getInt("itemId") ?: -1
+            DetailItemScreen(navController, itemId)
+        }
+    }
 }
 
 @Composable
@@ -51,9 +51,7 @@ private fun HomeListScreen(navController: NavHostController) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Daftar Item")
         daftarItem.forEach { item ->
-            Button(onClick = {
-                // TODO 4: navController.navigate("detail/${item.id}")
-            }) {
+            Button(onClick = { navController.navigate("detail/${item.id}") }) {
                 Text(item.nama)
             }
         }
@@ -65,6 +63,56 @@ private fun DetailItemScreen(navController: NavHostController, itemId: Int) {
     val item = daftarItem.find { it.id == itemId }
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Detail Item")
+        Text("ID: $itemId")
+        Text("Nama: ${item?.nama ?: "(tidak ditemukan)"}")
+        Button(onClick = { navController.popBackStack() }) {
+            Text("< Kembali")
+        }
+    }
+}
+
+// Tantangan: versi rute bertipe. Salah ketik id/route diketahui saat compile.
+@Serializable
+private data object RuteDaftarItem
+
+@Serializable
+private data class RuteDetailItem(val itemId: Int)
+
+@Composable
+fun Handson2ScreenBertipe() {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = RuteDaftarItem
+    ) {
+        composable<RuteDaftarItem> {
+            DaftarItemBertipeScreen(navController)
+        }
+        composable<RuteDetailItem> { backStackEntry ->
+            val rute: RuteDetailItem = backStackEntry.toRoute()
+            DetailItemBertipeScreen(navController, rute.itemId)
+        }
+    }
+}
+
+@Composable
+private fun DaftarItemBertipeScreen(navController: NavHostController) {
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text("Daftar Item (rute bertipe)")
+        daftarItem.forEach { item ->
+            Button(onClick = { navController.navigate(RuteDetailItem(item.id)) }) {
+                Text(item.nama)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailItemBertipeScreen(navController: NavHostController, itemId: Int) {
+    val item = daftarItem.find { it.id == itemId }
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text("Detail Item (rute bertipe)")
         Text("ID: $itemId")
         Text("Nama: ${item?.nama ?: "(tidak ditemukan)"}")
         Button(onClick = { navController.popBackStack() }) {
